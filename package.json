@@ -6,7 +6,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "sandcastle": "npx tsx .sandcastle/main.mts",
-    "sandcastle:build-image": "npx sandcastle docker build-image"
+    "sandcastle:build-image": "npx sandcastle docker build-image",
+    "sandcastle:build-image:local": "bash .sandcastle/build-image-local.sh",
+    "sandcastle:smoke": "bash .sandcastle/smoke-test-image.sh"
   },
   "keywords": [],
   "author": "",
