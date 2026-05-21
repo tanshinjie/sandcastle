@@ -224,3 +224,24 @@ https://github.com/mattpocock/course-video-manager
 
 [^sandcastle-readme]: Matt Pocock, “SandCastle,” GitHub repository and README, `https://github.com/mattpocock/sandcastle`.
 [^sandcastle-npm]: npm package page, `@ai-hero/sandcastle`, `https://www.npmjs.com/package/@ai-hero/sandcastle`.
+
+
+## Latest verification on 2026-05-21
+
+Docker is now installed and the SandCastle Docker image was successfully built locally as `sandcastle:sandcastle-workshop`. The original generated Dockerfile failed on macOS because the host group ID `20` already exists inside the Debian-based image. I patched `.sandcastle/Dockerfile` so it reuses the existing group when necessary instead of failing during `groupmod`.
+
+Docker Desktop’s credential helper also hung while resolving Docker Hub metadata. To make future builds reproducible, I added `npm run sandcastle:build-image:local`, which builds the same image with a temporary Docker config and the legacy Docker builder. I also added `npm run sandcastle:smoke`, which checks that the built image starts and contains the expected runtime tools.
+
+The smoke test passed with the following verified runtime state: the container starts as user `agent`, Node is available as `v22.22.3`, Git is available as `2.39.5`, and Claude Code is installed as `2.1.146`.
+
+A full `npm run sandcastle` workflow was attempted after creating the required initial Git commit. The Docker/image side is working, but the workflow currently stops before running Claude because GitHub CLI is not authenticated. SandCastle needs `GH_TOKEN` to read GitHub issues, and `.sandcastle/.env` currently does not have `GH_TOKEN` or `ANTHROPIC_API_KEY` populated.
+
+Use this sequence after adding credentials:
+
+```bash
+cd /Users/tanshinjie/manus-desktop/tmp/sandcastle-workshop
+# edit .sandcastle/.env and fill ANTHROPIC_API_KEY and GH_TOKEN
+npm run sandcastle:build-image:local
+npm run sandcastle:smoke
+npm run sandcastle
+```
